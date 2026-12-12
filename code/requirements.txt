@@ -1,0 +1,5 @@
+pandas>=2.0
+requests>=2.28
+pillow>=10.0
+# ffmpeg/ffprobe on PATH is optional (video frame grabs for creative inspection)
+anthropic>=2.0

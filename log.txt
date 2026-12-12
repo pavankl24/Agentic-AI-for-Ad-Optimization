@@ -1,0 +1,142 @@
+## [2026-12-12T13:16:00Z] SESSION START
+
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+Repo Root: ~/work/repo (fresh clone of interviewstreet/hackerrank-orchestrate-december26 inside the cloud sandbox)
+Branch: main
+Worktree: main
+Parent Agent: project coordinator session (spawned this thread)
+
+## [2026-12-12T13:16:00Z] Build campaign optimization agent - kickoff
+
+User Prompt:
+Build the "Are the Campaigns Working?" agent and evaluator end to end (agent with tools for briefs, performance, creative inspection, comparisons, budget allocation, unallocated spend, explanations; evaluator; output.csv). Ignore submission and AI interview for now. No AI co-author/contributor lines. Leave a concise context handoff at the end of work. (Summarized; full prompt includes the challenge overview.)
+
+Agent Response Summary:
+Cloned the starter repo, read problem_statement.md, README.md, AGENTS.md, output_json.md, all sqlite schemas and the 37 worked samples. Designed a hybrid architecture: deterministic evidence engine (joins, as_of cutoff, metrics, caps) + LLM agent that reads the free-text request and records and fills structured decision rules + narrative, + deterministic verifier and evaluator. Built data.py, metrics.py, rules.py, planner.py. The deterministic evidence engine alone reproduces 37/37 sample allocations.
+
+Actions:
+- git clone (sandbox), inspected dataset/*.sqlite, sample_output.csv, marketing_requests.csv question templates
+- created code/agent/{data,metrics,rules,planner}.py
+- asked the user which LLM provider/key to use (pending)
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+Open question: LLM provider (Gemini reachable from sandbox; Groq/OpenAI only from the user's machine).
+
+## [2026-12-12T13:50:00Z] Agent loop, evaluator, sync to local repo
+
+User Prompt:
+Work inside the already-cloned repo in the user's OrchestrateHackathon folder (do not re-clone). (Summarized.)
+
+Agent Response Summary:
+Built media inspection, provider-swappable LLM client, agent tool loop with deterministic planner + verifier fallback, evaluator with independent recomputation, README, .env.example, HANDOFF.md. Offline run: 500 rows, evaluator PASS 372 / WARN 128 / FAIL 0; samples 37/37 allocation match. Synced files into the user's local clone.
+
+Actions:
+- created code/agent/{media,llm,evidence,runner,verifier}.py, code/evaluation/main.py, code/README.md, requirements.txt, .env.example, .gitignore, HANDOFF.md
+- ran python3 code/main.py --offline and the evaluator (sample + scored)
+- mock-client test of the LLM tool loop
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+Open question: LLM provider/key.
+
+## [2026-12-12T14:20:00Z] Anthropic backend, played-window creative inspection, test quotes
+
+User Prompt:
+Keep building. If anything is needed from me (like adding an API key) tell me. Use the Anthropic API only, reliable for the role, not the higher models. (Summarized.)
+
+Agent Response Summary:
+Added a native Anthropic Messages API backend (official anthropic SDK) defaulting to claude-haiku-5-5 for both reasoning and vision; kept the OpenAI-compatible path as an alternative. Creative inspection now builds labelled contact sheets from the video windows that actually played. Added parsing of signed test quotes and result deadlines, better test triggers, Windows-safe file encodings. Offline evaluator: scored PASS 429 / WARN 71 / FAIL 0, sample PASS 33 / WARN 4.
+
+Actions:
+- edited code/agent/llm.py (anthropic backend, usage incl. cache reads), runner.py (replay raw content blocks, played windows), media.py (contact sheets), rules.py (test quotes), evaluation/main.py (regex fixes, shared caps)
+- mock tests of the Anthropic loop with a fake SDK client (thinking + parallel tool_use replay, single tool_result message)
+- updated .env.example, requirements.txt, HANDOFF.md
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+Waiting on: ANTHROPIC_API_KEY in code/.env on the user's PC.
+
+## [2026-12-12T13:45:00Z] Move code to the user's own project folder
+
+User Prompt:
+Keep the official clone separate; move the agent code to OrchestrateHackathon\code (chosen on a decision card). (Summarized.)
+
+Agent Response Summary:
+Moved code/, output.csv, log.txt, HANDOFF.md to the OrchestrateHackathon root. data.py now auto-detects the dataset in ./dataset or ./hackerrank-orchestrate-*/dataset (DATASET_DIR overrides). Added a root .gitignore that ignores the starter clone, .env, caches and traces. Verified the new layout end to end (samples PASS 33/37, 500 rows written).
+
+Actions:
+- edited code/agent/data.py, code/README.md, HANDOFF.md; added .gitignore
+- asked the user to restore the starter clone with git (files previously copied there)
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+
+## [2026-12-12T14:30:00Z] Repo remote, phases 2 and 3
+
+User Prompt:
+Use github.com/pavankl24/Agentic-AI-for-Ad-Optimization, break the work into phases and keep building. (Summarized.)
+
+Agent Response Summary:
+Committed the project to the new repo (push blocked until the Claude GitHub App is installed). Phase 2: submit_plan is now validated with one retry, LLM rules merge over the pattern hints, prompt has guidance for placement notes, ignored reports, two-option quotes and peers, and main.py --check tests the API key. Phase 3: precache_media.py caches vision descriptions of every ad (played video windows) and the runner adds them to the evidence pack. Offline sample check unchanged at PASS 33/37.
+
+Actions:
+- edited code/agent/runner.py, code/agent/evidence.py, code/prompts/system.md, code/main.py, code/README.md, HANDOFF.md
+- added code/precache_media.py
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+Waiting on: GitHub App install (or local push) and ANTHROPIC_API_KEY in code/.env.
+
+## [2026-12-12T14:45:00Z] Switch to free Gemini API
+
+User Prompt:
+which api should not be costed / copied the gemini key
+
+Agent Response Summary:
+Made Google Gemini (free tier, gemini-3.8-flash) the default provider through its OpenAI-compatible endpoint: GEMINI_API_KEY in code/.env, no temperature, retryDelay-aware retries, daily-quota detection that keeps the CSV complete and lets --resume finish later, Gemini-safe tool schemas, LLM_MAX_TURNS, and --check now tests vision and lists available models. Tested against a local fake Gemini server (429 retry, thought-signature replay, quota path). Offline sample check unchanged.
+
+Actions:
+- edited code/agent/llm.py, code/agent/runner.py, code/agent/rules.py, code/main.py, code/.env.example, code/prompts/system.md, code/README.md, HANDOFF.md
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+Waiting on: user's .env with GEMINI_API_KEY and a local run.
+
+## [2026-12-12T15:45:00Z] Free-tier plan: LLM on the hardest cases
+
+User Prompt:
+Chose "Stay free, AI on hardest cases" (free Gemini allows 20 requests a day).
+
+Agent Response Summary:
+Lean loop (1-2 requests per case, forced submit_plan on the last turn, suggested-rules simulation in the pack), resume only reuses LLM-planned cases, new agent/triage.py hardness ranking, --llm-budget N and --rank in main.py, and LLM_FALLBACK_MODELS rotation when a model's daily quota runs out. Tested against local fake servers (forced submit, quota rotation, budget selection). Offline sample check unchanged.
+
+Actions:
+- edited code/agent/llm.py, code/agent/runner.py, code/main.py, code/.env.example, code/prompts/system.md, HANDOFF.md; added code/agent/triage.py
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
+Waiting on: user's daily budget runs after the quota resets.
+
+## [2026-12-12T16:20:00Z] Audit against the full problem statement
+
+User Prompt:
+(Pasted the full official problem statement.)
+
+Agent Response Summary:
+Checked the build point by point and closed gaps: copy-vs-audience language check (soft flag in the evidence pack and evaluator), new-creative brief fallback with scene/copy/CTA, prompt guidance for window bounds, peers and briefs, evaluator checks for citations, window bounds, briefs, test timing, pending nulls, peer ads never funded and language, usage report that explains how the multi-day free-tier output was produced and merges the media ledger, triage weights for briefs and language cases. Offline: scored PASS 429 / WARN 71 / FAIL 0, sample PASS 33 / WARN 4.
+
+Actions:
+- added code/agent/lang.py; edited metrics.py, evidence.py, runner.py, triage.py, prompts/system.md, evaluation/main.py, HANDOFF.md
+
+Context:
+tool=Claude Code (claude.ai cloud project thread)
+model=claude-opus-5-5
