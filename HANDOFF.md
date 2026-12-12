@@ -31,6 +31,9 @@ up. `--rank` prints the hardness ranking. Then `python code/evaluation/main.py`.
 Covered: tools for brief/performance/creative, as_of cutoff, A/B analysis per arm, proposed tests with cost vs post-rollout balance and timing, timestamp/copy/image citations, played-window bounds, peer ads never funded, copy-vs-audience language flag (agent/lang.py, `language_checks` in the pack, soft flag not a block), new-creative brief (scene/copy/CTA) fallback, evaluator with one verdict per case + new checks, usage_report with per-model table and output-composition note (merges usage_media.jsonl).
 Still open: real LLM runs (free quota), precache vision on hard cases only, code.zip + chat_transcript.zip packaging, agent-trace.zip export.
 
+## Dashboard (code/ui/)
+`python code/ui/app.py` serves http://127.0.0.1:8600 (standard library server plus plain HTML/CSS/JS in `code/ui/static/`, no new packages). Palette from Pavan: #F5F5F7 background, #1D1D1F ink, #AAAAAA muted marks, #007AFF accent. It reads output.csv, traces and evaluation*.md live; the case page re-runs the evaluator checks, so it can differ from an older evaluation report. Runs from the page go to `code/traces/ui/` only (leave that folder out of code.zip). It imports agent/ and evaluation/main.py (`evaluate_case`, `load_rows`), so keep those names. "Run with LLM" was tested only with an invalid key (falls back to the rule plan), to save the free quota.
+
 ## Architecture (code/)
 data.py (evidence store, as_of cutoff) → metrics.py (ad×scope candidate table) → rules.py (PlanRules: LLM-filled, pattern fallback) → planner.py (allocator, A/B analysis, test feasibility) → runner.py (LLM tool loop + output assembly) → verifier.py (hard checks, fallback). media.py = image/video inspection (vision cached). llm.py = OpenAI-compatible client + usage ledger. evaluation/main.py = evaluator + usage report. See code/README.md.
 

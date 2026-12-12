@@ -54,6 +54,14 @@ python3 code/evaluation/main.py     # -> code/evaluation/evaluation.md, usage_re
 
 `--offline` runs without an LLM (pattern rules + templated narrative). `--workers N` parallelises; `--resume` reuses finished traces. On the Gemini free tier keep `--workers 2`; if the daily quota runs out, unfinished cases get the offline plan in the CSV and the same command with `--resume` finishes them with the LLM later.
 
+## Dashboard
+
+```bash
+python code/ui/app.py               # opens http://127.0.0.1:8600
+```
+
+A local page for browsing every request: the budget split, the options considered against the client's limit, creatives with suggested edits, A/B tests, evaluator checks, cited evidence and the agent trace. It needs no packages beyond `requirements.txt` and no build step. "Re-run with rules" and "Run with LLM" run the agent on one case as a preview: they write to `code/traces/ui/` and never change `output.csv` or the submission traces. "Run with LLM" uses the key in `code/.env` and counts against its quota. Use `--port` to change the port and `--no-browser` to skip opening a tab.
+
 ## How comparisons are used
 Completed A/B tests whose deliveries ran in the case's scopes are analysed per arm (spend, qualifying outcomes, cost per outcome, secondary counts and limit check, pending status). The LLM states what was varied/held fixed and credits an element only when the test isolates it. Proposed tests state arms, varied, held fixed and a decision rule; when prices/dates are given the planner adds `estimated_cost_usd`, `available_for_test_usd` (budget left after the rollout), `fits_budget` and `fits_deadline`.
 
